@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { build, parseArticle } = require('../scripts/build');
+const { renderProjects } = require('../scripts/projects');
 const { checkLinks } = require('../scripts/check-links');
 const { smoke } = require('../scripts/smoke');
 
@@ -48,22 +49,59 @@ test('拒绝无效元数据、空正文和重复一级标题，支持月份及�
   assert.equal(article('2026-01', 'images: [../assets/a.jpg]', '').entry.date, '2026-01');
 });
 
+test('同名相册按文件名排序，手写 images 优先，允许关闭自动收图', t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'myweb-gallery-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const folder = path.join(tmp, 'assets/images/life/weekend');
+  fs.mkdirSync(folder, { recursive: true });
+  for (const photo of ['02 图.jpg', '01.webp', '.hidden.png', 'draft.md']) {
+    fs.writeFileSync(path.join(folder, photo), 'photo');
+  }
+  const article = (extra, body = '') => parseArticle(
+    '---\ntitle: 周末\ndate: 2026-12\n' + extra + '\n---\n' + body, 'life', 'weekend', tmp).entry;
+  assert.deepEqual(article('').images, [
+    '../assets/images/life/weekend/01.webp', '../assets/images/life/weekend/02%20%E5%9B%BE.jpg'
+  ]);
+  assert.deepEqual(article('images: [../assets/a.jpg]').images, ['../assets/a.jpg']);
+  assert.deepEqual(article('images: []', '仅文字').images, []);
+});
+
+test('作品按项目文件顺序生成并转义文本，缺少公开链接时不造空链接', () => {
+  const marker = '<!-- projects -->';
+  const project = '- title: A & B\n  tags: [HTML]\n  description: "<示例>"\n';
+  const html = renderProjects(marker, project + '  status: 进行中\n' + project + '  url: https://example.org/');
+  assert.equal(html.match(/class="card-title"/g).length, 2);
+  assert.ok(html.includes('A &amp; B') && html.includes('&lt;示例&gt;'));
+  assert.equal(html.match(/class="card-link"/g).length, 1);
+  assert.ok(html.indexOf('进行中') < html.indexOf('https://example.org/'));
+  assert.throws(() => renderProjects(marker, project + '  url: javascript:test'), /网址/);
+  assert.throws(() => renderProjects(marker, '- title: 漏了描述'), /description/);
+  const portfolio = fs.readFileSync(path.join(dist, 'portfolio.html'), 'utf8');
+  assert.ok(portfolio.includes('class="portfolio-card') && !portfolio.includes(marker));
+});
+
 test('模拟新增、重复构建、改名和删光栏目，不修改源文件或残留旧页面', t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'myweb-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
-  for (const name of ['index.html', '404.html', 'notes.html', 'life.html', 'about.html', 'portfolio.html',
-    'scripts', 'css', 'components', 'assets']) {
+  // 样例文章没有真实站点的其他文章，避免把首页指向它们的链接误判成失效。
+  const layout = ['head', 'nav', 'footer'].map(key => `<!-- site:${key} --><!-- /site:${key} -->`).join('');
+  for (const page of ['index', '404', 'notes', 'life', 'about', 'portfolio']) {
+    fs.writeFileSync(path.join(tmp, page + '.html'), layout + '<main id="main-content"><!-- projects --></main>');
+  }
+  for (const name of ['scripts', 'css', 'components', 'assets/avatar.webp', 'assets/favicon.svg', 'content/projects.yml']) {
     fs.cpSync(path.join(root, name), path.join(tmp, name), { recursive: true });
   }
   const input = path.join(tmp, 'content/notes');
   const out = path.join(tmp, 'dist');
   fs.mkdirSync(input, { recursive: true });
-  const source = '---\ntitle: "学习 A & B"\ndate: 2026-03-02\ntags: ["A<B"]\n---\n## 实践\n保留 $& 和 {{title}}。';
+  const source = '---\ntitle: "学习 A & B {{message}}"\ndescription: "不要替换 {{content}}"\ndate: 2026-03-02\ntags: ["A<B"]\n---\n[跳到实践](#实践)\n\n## 实践\n保留 $& 和 {{title}}。';
   fs.writeFileSync(path.join(input, '第一 篇.md'), source);
   build(tmp);
   const page = path.join(out, 'notes/第一 篇.html');
   const html = fs.readFileSync(page, 'utf8');
-  assert.ok(html.includes('学习 A &amp; B') && html.includes('A&lt;B'));
+  assert.ok(html.includes('学习 A &amp; B {{message}}') && html.includes('A&lt;B'));
+  assert.ok(html.includes('content="不要替换 {{content}}"'));
+  assert.ok(html.includes('id="实践"'));
   assert.ok(html.includes('保留 $&amp; 和 {{title}}。'));
   assert.deepEqual(checkLinks(out).errors, []);
   build(tmp);

@@ -4,8 +4,34 @@ const path = require('node:path');
 const yaml = require('js-yaml');
 const { marked } = require('marked');
 const { sections, renderLayout, escapeHTML } = require('./layout');
+const { renderProjects } = require('./projects');
 
-function parseArticle(source, section, slug) {
+function photoPaths(root, slug) {
+  const directory = path.join(root, 'assets/images/life', slug);
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true })
+    .filter(file => file.isFile() && !file.name.startsWith('.') && /\.(avif|webp|jpe?g|png|gif)$/i.test(file.name))
+    .map(file => file.name).sort()
+    .map(name => '../assets/images/life/' + encodeURIComponent(slug) + '/' + encodeURIComponent(name));
+}
+
+function renderMarkdown(markdown) {
+  const renderer = new marked.Renderer();
+  const used = new Set(['main-content', 'reading-progress', 'lightbox', 'lightbox-image']);
+  renderer.heading = function (token) {
+    const heading = marked.Renderer.prototype.heading.call(this, token);
+    if (token.depth === 1) return heading;
+    const text = this.parser.parseInline(token.tokens, this.parser.textRenderer);
+    const base = text.toLowerCase().replace(/[^\p{L}\p{N}_\s-]/gu, '').trim().replace(/\s+/g, '-') || 'section';
+    let id = base;
+    for (let i = 1; used.has(id); i++) id = base + '-' + i;
+    used.add(id);
+    return heading.replace('>', ' id="' + id + '">');
+  };
+  return marked.parse(markdown, { breaks: true, gfm: true, renderer });
+}
+
+function parseArticle(source, section, slug, root = path.resolve(__dirname, '..')) {
   const normalized = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const front = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(normalized);
   if (!front) throw new Error('请用两行 --- 包住文章头部的 YAML');
@@ -34,7 +60,8 @@ function parseArticle(source, section, slug) {
     throw new Error('date 需要有效的 YYYY-MM-DD' + (section === 'life' ? ' 或 YYYY-MM' : ''));
   }
   const tags = list('tags');
-  const images = section === 'life' ? list('images') : [];
+  let images = [];
+  if (section === 'life') images = data.images === undefined ? photoPaths(root, slug) : list('images');
   const markdown = normalized.slice(front[0].length).trim();
   const words = markdown.match(/\p{Script=Han}|[\p{Script=Latin}\d]+/gu) || [];
   const entry = {
@@ -44,7 +71,7 @@ function parseArticle(source, section, slug) {
   };
   // 模板已有文章标题。兼容早期正文开头重复的同名一级标题。
   const heading = '<h1>' + escapeHTML(title) + '</h1>';
-  let content = marked.parse(markdown, { breaks: true, gfm: true });
+  let content = renderMarkdown(markdown);
   if (content.startsWith(heading)) content = content.slice(heading.length).trimStart();
   if (!content && !images.length) throw new Error('缺少正文或照片');
   if (/<h1\b/i.test(content)) throw new Error('正文请从二级标题 ## 开始');
@@ -67,11 +94,11 @@ function renderArticle(template, section, entry, content) {
     content
   };
   // 一次替换，正文中的 $&、代码样例和 {{title}} 都按原文保留。
-  const html = renderLayout(template, `${section}/${slug}.html`, entry);
-  return html.replace(/{{(\w+)}}/g, (marker, key) => {
+  const html = template.replace(/{{(\w+)}}/g, (marker, key) => {
     if (!Object.hasOwn(values, key)) throw new Error('未知模板字段 ' + marker);
     return values[key];
   });
+  return renderLayout(html, `${section}/${slug}.html`, entry);
 }
 
 function build(root = path.resolve(__dirname, '..')) {
@@ -98,7 +125,8 @@ function build(root = path.resolve(__dirname, '..')) {
   fs.rmSync(out, { recursive: true, force: true });
   for (const key of [...Object.keys(sections), '404']) {
     const file = key + '.html';
-    write(file, renderLayout(read(file), file));
+    const html = renderLayout(read(file), file);
+    write(file, key === 'portfolio' ? renderProjects(html, read('content/projects.yml')) : html);
   }
   copy('assets', /\.(?:avif|webp|jpe?g|png|gif|svg|ico|woff2?|mp4|webm)$/i);
   copy('components', /\.(?:css|js)$/);
@@ -121,7 +149,7 @@ function build(root = path.resolve(__dirname, '..')) {
         if (!slug.trim() || slug.startsWith('.') || slug.includes('\\')) throw new Error('请检查文章文件名');
         if (!fs.lstatSync(path.join(root, sourceFile)).isFile()) throw new Error('需要普通文件');
         const source = read(sourceFile);
-        const { entry, content } = parseArticle(source, section, slug);
+        const { entry, content } = parseArticle(source, section, slug, root);
         write(`${section}/${slug}.html`, renderArticle(template, section, entry, content));
         if (section === 'notes') write(sourceFile, source); // 保留“查看源文件”入口。
         entries.push(entry);

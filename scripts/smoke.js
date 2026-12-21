@@ -26,13 +26,14 @@ async function smoke(expected, request = fetch) {
   }
   const missing = await read('notes/missing/' + version + '/404.html', 404);
   assert.match(missing, /href="\/MyWeb\/index.html">返回首页/);
-  console.log('✓ 正式站版本、首页、两份索引、最新详情和多级 404 · ' + version);
+  return version;
 }
 
 async function main() {
   for (let i = 1; i <= 10; i++) {
     try {
-      await smoke(process.env.GITHUB_SHA);
+      const version = await smoke(process.env.GITHUB_SHA);
+      console.log('✓ 正式站版本、首页、两份索引、最新详情和多级 404 · ' + version);
       return;
     } catch (error) {
       if (i === 10 || !process.env.GITHUB_SHA) throw error;

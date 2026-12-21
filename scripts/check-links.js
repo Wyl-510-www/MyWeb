@@ -7,7 +7,7 @@ const { site } = require('./layout');
 const base = new URL(site);
 
 function cssLinks(css) {
-  const pattern = /(?:url\(\s*|@import\s+)(?:"([^"]*)"|'([^']*)'|([^\s)]+))/gi;
+  const pattern = /(?:url\(\s*|@import\s+(?=["']))(?:"([^"]*)"|'([^']*)'|([^\s)]+))/gi;
   return Array.from(css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(pattern), m => m[1] ?? m[2] ?? m[3]);
 }
 
@@ -62,13 +62,19 @@ function checkLinks(root) {
         const url = new URL(link, source);
         if (['mailto:', 'tel:', 'data:'].includes(url.protocol)) continue;
         if (!['https:', 'http:'].includes(url.protocol)) { fail('无效协议'); continue; }
-        if (url.host !== base.host) {
+        const absolute = /^(?:https?:)?\/\//i.test(link.trim());
+        if (url.host !== base.host || (absolute && !url.pathname.startsWith(base.pathname))) {
           url.hash = '';
           if (!external.has(url.href)) external.set(url.href, new Set());
           external.get(url.href).add(file);
           continue;
         }
         count++;
+        // 404 内容可能出现在任意深度，只有页内锚点可相对当前文档。
+        if (file === '404.html' && !absolute && !/^[#/]/.test(link.trim())) {
+          fail('多级 404 页需要 /MyWeb/ 绝对路径');
+          continue;
+        }
         if (!url.pathname.startsWith(base.pathname)) { fail('超出 ' + base.pathname); continue; }
         let target = decodeURIComponent(url.pathname.slice(base.pathname.length));
         if (!target || target.endsWith('/')) target += 'index.html';

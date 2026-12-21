@@ -36,13 +36,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --no-audit
-      - name: 检查依赖并在失败时列出修复建议
-        run: |
-          if ! npm audit --audit-level=moderate; then
-            npm audit fix --package-lock-only --ignore-scripts || true
-            git diff -- package-lock.json
-            exit 1
-          fi
+      - run: npm audit --audit-level=moderate
       - run: npx playwright-core install --with-deps --only-shell chromium
       - name: 构建、内容校验、站内链接和浏览器回归
         run: npm run check
