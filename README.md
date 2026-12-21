@@ -1,15 +1,19 @@
 # MyWeb · 510 的个人空间
 
+**[访问我的网站](https://wyl-510-www.github.io/MyWeb/index.html)**
+
 我在这里展示做过的项目，整理开发过程中学到的东西，也用照片和文字记录日常。
 
 | 栏目 | 可以看到什么 |
 | --- | --- |
-| [作品集](portfolio.html) | 从豆绘小屋、Desktop Lena 到 PaperMind，以及围绕 AI Agent 长期记忆开展的项目 |
-| [学习笔记](notes.html) | 按标签浏览技术文章，例如[规范驱动开发工作流](content/notes/sdd.md) |
-| [生活记录](life.html) | 按标签翻阅图文随笔，例如[23 岁，生日快乐](content/life/birthday-23.md) |
-| [关于我](about.html) | 个人简介、核心技能和联系方式 |
+| [作品集](https://wyl-510-www.github.io/MyWeb/portfolio.html) | 从豆绘小屋、Desktop Lena 到 PaperMind，以及围绕 AI Agent 长期记忆开展的项目 |
+| [学习笔记](https://wyl-510-www.github.io/MyWeb/notes.html) | 按标签浏览技术文章，例如[规范驱动开发工作流](https://wyl-510-www.github.io/MyWeb/notes/sdd.html) |
+| [生活记录](https://wyl-510-www.github.io/MyWeb/life.html) | 按标签翻阅图文随笔，例如[23 岁，生日快乐](https://wyl-510-www.github.io/MyWeb/life/birthday-23.html) |
+| [关于我](https://wyl-510-www.github.io/MyWeb/about.html) | 个人简介、核心技能和联系方式 |
 
-## 本地预览
+## 开发指南
+
+### 本地预览
 
 仓库已包含生成好的文章页面和列表数据。只想浏览网站时，安装 Git 和 Python 3 即可。
 
@@ -19,11 +23,11 @@ cd MyWeb
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-打开 [本地首页](http://127.0.0.1:8000/)。笔记和生活记录通过 `fetch` 读取 JSON，直接双击 HTML 文件可能导致列表为空。
+打开 `http://127.0.0.1:8000/`（仅供本地调试）。笔记和生活记录通过 `fetch` 读取 JSON，直接双击 HTML 文件可能导致列表为空。
 
 ## 更新网站
 
-首页、作品集和个人介绍直接编辑 [index.html](index.html)、[portfolio.html](portfolio.html) 和 [about.html](about.html)。笔记和生活记录使用 Markdown 编写，由 Node.js 脚本生成静态页面。
+首页、作品集和个人介绍直接编辑 [index.html](index.html)、[portfolio.html](https://wyl-510-www.github.io/MyWeb/portfolio.html) 和 [about.html](https://wyl-510-www.github.io/MyWeb/about.html)。笔记和生活记录使用 Markdown 编写，由 Node.js 脚本生成静态页面。
 
 ### 写一篇笔记
 
