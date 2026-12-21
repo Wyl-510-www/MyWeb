@@ -28,8 +28,9 @@
       const urlParams = new URLSearchParams(window.location.search);
       const tagParam = urlParams.get('tag');
 
-      if (tagParam) {
+      if (allTags.has(tagParam)) {
         currentTag = tagParam;
+        updateActiveTag(currentTag);
         filterRecords(tagParam);
       } else {
         renderRecords(allRecords);
@@ -93,6 +94,7 @@
       } else {
         btn.classList.toggle('active', btn.dataset.tag === tag);
       }
+      btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
     });
   }
 

@@ -1,3 +1,8 @@
+/* 让顶栏占据布局空间，换行时也不会覆盖文章标题。 */
+nav {
+  position: sticky;
+}
+
 /* 生活记录列表页样式 */
 
 .life-page {
@@ -15,7 +20,7 @@
   font-family: 'Fraunces', serif;
   font-weight: 900;
   font-size: 3rem;
-  color: var(--primary-blue);
+  color: var(--blue);
   margin-bottom: 1rem;
 }
 
@@ -27,14 +32,14 @@
   justify-content: center;
   margin-bottom: 3rem;
   padding: 2rem;
-  background: var(--bg-light);
+  background: var(--cream-dark);
   border-radius: 12px;
 }
 
 .tag-filter-btn {
   padding: 0.5rem 1.25rem;
   background: white;
-  border: 2px solid var(--border-light);
+  border: 2px solid #dedbd2;
   border-radius: 24px;
   font-family: 'Noto Sans SC', sans-serif;
   font-size: 0.95rem;
@@ -43,27 +48,25 @@
 }
 
 .tag-filter-btn:hover {
-  border-color: var(--primary-blue);
-  color: var(--primary-blue);
+  border-color: var(--blue);
+  color: var(--blue);
   transform: translateY(-2px);
 }
 
 .tag-filter-btn.active {
-  background: var(--primary-blue);
-  color: white;
-  border-color: var(--primary-blue);
+  background: var(--blue);
+  color: var(--yellow);
+  border-color: var(--blue);
+  font-weight: 700;
 }
 
-.tag-filter-btn.all-btn {
-  background: var(--primary-yellow);
-  border-color: var(--primary-yellow);
-  font-weight: 500;
+.tag-filter-btn.active::before {
+  content: "✓ ";
 }
 
-.tag-filter-btn.all-btn:hover {
-  background: var(--yellow-dark);
-  border-color: var(--yellow-dark);
-  color: white;
+.tag-filter-btn:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
 }
 
 /* 时间线布局（桌面端） */
@@ -80,10 +83,10 @@
   bottom: 0;
   width: 2px;
   background: linear-gradient(to bottom,
-    var(--primary-blue) 0%,
-    var(--primary-blue) 50%,
+    var(--blue) 0%,
+    var(--blue) 50%,
     transparent 100%);
-  border-left: 2px dashed var(--primary-blue);
+  border-left: 2px dashed var(--blue);
 }
 
 .timeline-item {
@@ -99,8 +102,8 @@
   font-family: 'Caveat', cursive;
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--primary-blue);
-  background: var(--primary-yellow);
+  color: var(--blue);
+  background: var(--yellow);
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
   text-align: center;
@@ -114,10 +117,10 @@
   top: 12px;
   width: 12px;
   height: 12px;
-  background: var(--primary-blue);
+  background: var(--blue);
   border: 3px solid white;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--primary-blue);
+  box-shadow: 0 0 0 2px var(--blue);
 }
 
 .timeline-item::after {
@@ -127,13 +130,13 @@
   top: 18px;
   width: 40px;
   height: 2px;
-  background: var(--primary-blue);
+  background: var(--blue);
 }
 
 /* 生活记录卡片 */
 .life-card {
   background: white;
-  border: 2px dashed var(--border-light);
+  border: 2px dashed #dedbd2;
   border-radius: 12px;
   padding: 2rem;
   cursor: pointer;
@@ -141,7 +144,7 @@
 }
 
 .life-card:hover {
-  border-color: var(--primary-blue);
+  border-color: var(--blue);
   box-shadow: 0 8px 24px rgba(0,0,0,0.12);
   transform: translateY(-4px);
 }
@@ -150,7 +153,7 @@
   width: 100%;
   height: 200px;
   object-fit: contain;
-  background: var(--primary-yellow);
+  background: var(--yellow);
   border-radius: 8px;
   margin-bottom: 1.5rem;
 }
@@ -159,14 +162,14 @@
   font-family: 'Fraunces', serif;
   font-weight: 900;
   font-size: 1.75rem;
-  color: var(--text-dark);
+  color: var(--ink);
   margin-bottom: 0.75rem;
 }
 
 .life-card-date {
   font-family: 'Caveat', cursive;
   font-size: 1.25rem;
-  color: var(--text-medium);
+  color: var(--ink-light);
   margin-bottom: 1rem;
 }
 
@@ -174,7 +177,7 @@
   font-family: 'Noto Sans SC', sans-serif;
   font-size: 1rem;
   line-height: 1.6;
-  color: var(--text-medium);
+  color: var(--ink-light);
   margin-bottom: 1rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -190,10 +193,10 @@
 
 .life-card-tag {
   padding: 0.25rem 0.75rem;
-  background: var(--bg-light);
+  background: var(--cream-dark);
   border-radius: 16px;
   font-size: 0.875rem;
-  color: var(--text-medium);
+  color: var(--ink-light);
   font-family: 'Noto Sans SC', sans-serif;
 }
 
@@ -201,7 +204,7 @@
 .empty-state {
   text-align: center;
   padding: 4rem 2rem;
-  color: var(--text-light);
+  color: var(--ink-light);
 }
 
 .empty-state p {

@@ -1,3 +1,8 @@
+/* 让顶栏占据布局空间，换行时也不会覆盖文章标题。 */
+nav {
+  position: sticky;
+}
+
 /* 生活记录详情页样式 */
 
 .life-article {
@@ -16,14 +21,14 @@
   text-align: center;
   margin-bottom: 3rem;
   padding-bottom: 2rem;
-  border-bottom: 2px dashed var(--border-light);
+  border-bottom: 2px dashed #dedbd2;
 }
 
 .life-title {
   font-family: 'Fraunces', serif;
   font-weight: 900;
   font-size: 2.5rem;
-  color: var(--text-dark);
+  color: var(--ink);
   margin-bottom: 1.5rem;
   line-height: 1.2;
 }
@@ -36,8 +41,8 @@
   font-family: 'Caveat', cursive;
   font-size: 1.75rem;
   font-weight: 700;
-  color: var(--primary-blue);
-  background: var(--primary-yellow);
+  color: var(--blue);
+  background: var(--yellow);
   padding: 0.5rem 1.5rem;
   border-radius: 8px;
   display: inline-block;
@@ -53,19 +58,19 @@
 
 .life-tags .tag {
   padding: 0.5rem 1.25rem;
-  background: var(--bg-light);
-  border: 2px solid var(--border-light);
+  background: var(--cream-dark);
+  border: 2px solid #dedbd2;
   border-radius: 24px;
   font-size: 0.95rem;
-  color: var(--text-medium);
+  color: var(--ink-light);
   text-decoration: none;
   font-family: 'Noto Sans SC', sans-serif;
   transition: all 0.3s ease;
 }
 
 .life-tags .tag:hover {
-  border-color: var(--primary-blue);
-  color: var(--primary-blue);
+  border-color: var(--blue);
+  color: var(--blue);
   transform: translateY(-2px);
 }
 
@@ -85,12 +90,12 @@
 }
 
 .image-gallery::-webkit-scrollbar-track {
-  background: var(--bg-light);
+  background: var(--cream-dark);
   border-radius: 4px;
 }
 
 .image-gallery::-webkit-scrollbar-thumb {
-  background: var(--primary-blue);
+  background: var(--blue);
   border-radius: 4px;
 }
 
@@ -216,7 +221,7 @@
   font-family: 'Noto Sans SC', sans-serif;
   font-size: 1.125rem;
   line-height: 1.8;
-  color: var(--text-dark);
+  color: var(--ink);
 }
 
 .life-content h2,
@@ -226,12 +231,12 @@
   font-weight: 700;
   margin-top: 2rem;
   margin-bottom: 1rem;
-  color: var(--text-dark);
+  color: var(--ink);
 }
 
 .life-content h2 {
   font-size: 1.75rem;
-  border-bottom: 2px solid var(--border-light);
+  border-bottom: 2px solid #dedbd2;
   padding-bottom: 0.5rem;
 }
 
@@ -254,12 +259,12 @@
 }
 
 .life-content a {
-  color: var(--primary-blue);
+  color: var(--blue);
   text-decoration: underline;
 }
 
 .life-content a:hover {
-  color: var(--blue-dark);
+  color: #274497;
 }
 
 .life-content img {
@@ -275,11 +280,11 @@
   font-size: 1.5rem;
   font-weight: 500;
   font-style: italic;
-  color: var(--text-dark);
+  color: var(--ink);
   padding: 2rem 2rem 2rem 4rem;
   margin: 2rem 0;
-  background: var(--bg-light);
-  border-left: 4px solid var(--primary-yellow);
+  background: var(--cream-dark);
+  border-left: 4px solid var(--yellow);
   border-radius: 8px;
 }
 
@@ -290,13 +295,13 @@
   top: 1rem;
   font-size: 4rem;
   font-family: 'Fraunces', serif;
-  color: var(--primary-yellow);
+  color: var(--yellow);
   line-height: 1;
 }
 
 .dialogue-bubble {
   background: white;
-  border: 2px solid var(--primary-blue);
+  border: 2px solid var(--blue);
   border-radius: 18px;
   padding: 1rem 1.5rem;
   margin: 1.5rem 0;
@@ -313,11 +318,11 @@
   height: 0;
   border-left: 10px solid transparent;
   border-right: 10px solid transparent;
-  border-top: 10px solid var(--primary-blue);
+  border-top: 10px solid var(--blue);
 }
 
 .highlight-yellow {
-  background: linear-gradient(180deg, transparent 60%, var(--primary-yellow) 60%);
+  background: linear-gradient(180deg, transparent 60%, var(--yellow) 60%);
   padding: 0 0.25rem;
 }
 
@@ -325,21 +330,21 @@
   font-family: 'Caveat', cursive;
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--blue);
 }
 
 /* 返回按钮 */
 .life-footer {
   margin-top: 3rem;
   padding-top: 2rem;
-  border-top: 2px dashed var(--border-light);
+  border-top: 2px dashed #dedbd2;
   text-align: center;
 }
 
 .btn-back {
   display: inline-block;
   padding: 0.75rem 2rem;
-  background: var(--primary-blue);
+  background: var(--blue);
   color: white;
   text-decoration: none;
   border-radius: 24px;
@@ -349,7 +354,7 @@
 }
 
 .btn-back:hover {
-  background: var(--blue-dark);
+  background: #274497;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
