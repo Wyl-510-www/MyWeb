@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { build, parseArticle } = require('../scripts/build');
 const { renderProjects } = require('../scripts/projects');
+const { preview } = require('../scripts/preview');
 const { checkLinks } = require('../scripts/check-links');
 const { smoke } = require('../scripts/smoke');
 
@@ -128,4 +129,26 @@ test('发布后检查覆盖实际产物，拒绝旧提交和伪 404', async () =
   await smoke(version, url => request(url));
   await assert.rejects(smoke('b'.repeat(40), url => request(url)), /其他提交/);
   await assert.rejects(smoke(version, url => request(url, 200)), /状态码/);
+});
+
+test('本机预览以 /MyWeb/ 提供文章、索引和自定义 404，无法读取仓库文件', async t => {
+  const server = preview(fs.realpathSync(dist));
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const home = await fetch(origin);
+  assert.equal(home.url, origin + '/MyWeb/');
+  assert.equal(home.status, 200);
+  await home.text();
+  const list = await (await fetch(home.url + 'notes-data.json')).json();
+  if (list.length) {
+    const detail = await fetch(home.url + 'notes/' + encodeURIComponent(list[0].slug) + '.html');
+    assert.equal(detail.status, 200);
+    assert.match(await detail.text(), /<article/);
+  }
+  for (const name of ['life/missing/page.html', 'package.json', '..%2Fpackage.json']) {
+    const missing = await fetch(home.url + name);
+    assert.equal(missing.status, 404);
+    assert.match(await missing.text(), /返回首页/);
+  }
 });

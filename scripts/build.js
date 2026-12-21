@@ -159,7 +159,7 @@ function build(root = path.resolve(__dirname, '..')) {
     }
     entries.sort((a, b) => b.date.localeCompare(a.date));
     write(section + '-data.json', JSON.stringify(entries, null, 2) + '\n');
-    console.log(`✓ ${dir} → dist/${section} · ${entries.length} 篇`);
+    if (require.main === module) console.log(`✓ ${dir} → dist/${section} · ${entries.length} 篇`);
   }
   if (process.env.GITHUB_SHA) write('version.txt', process.env.GITHUB_SHA + '\n');
 }

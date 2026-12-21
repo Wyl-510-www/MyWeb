@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
+const { siteFile: findFile } = require('../scripts/preview');
 
 const root = fs.realpathSync(process.argv[2] || path.join(__dirname, '../dist'));
 const origin = 'https://wyl-510-www.github.io';
@@ -13,13 +14,7 @@ const pages = [...sections, '404.html'];
 const detail = (key, entry) => key + '/' + encodeURIComponent(entry.slug) + '.html';
 
 // 只从构建目录响应请求，保留 Pages 子路径。用本地字体，避免外网波动影响回归。
-function siteFile(name) {
-  const file = path.resolve(root, name || 'index.html');
-  if (file.startsWith(root + path.sep) && fs.existsSync(file) &&
-      fs.realpathSync(file).startsWith(root + path.sep) && fs.statSync(file).isFile()) {
-    return file;
-  }
-}
+const siteFile = name => findFile(root, name);
 
 for (const key of ['notes', 'life']) {
   const index = siteFile(key + '-data.json');

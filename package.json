@@ -4,6 +4,7 @@
   "description": "510 的个人空间",
   "scripts": {
     "build": "node scripts/build.js",
+    "preview": "node scripts/preview.js",
     "build:notes": "npm run build",
     "build:life": "npm run build",
     "build:layout": "npm run build",
