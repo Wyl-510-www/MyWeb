@@ -201,9 +201,7 @@
     if (/^\d{4}-\d{2}$/.test(dateStr)) {
       return `${dateStr.slice(0, 4)}年${Number(dateStr.slice(5))}月`;
     }
-    const date = new Date(dateStr);
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
+    const [, month, day] = dateStr.slice(0, 10).split('-').map(Number);
     return `${month}月${day}日`;
   }
 

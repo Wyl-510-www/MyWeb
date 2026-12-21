@@ -3,7 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, 'dist', file), 'utf8');
+const source = file => fs.readFileSync(path.join(root, file), 'utf8');
 const pages = ['index', 'portfolio', 'notes', 'life', 'about'].map(name => name + '.html');
 const entries = new Map();
 for (const section of ['notes', 'life']) {
@@ -24,7 +26,7 @@ test('正式页面的标题、描述、规范网址及分享信息唯一且对�
     assert.ok(title && desc && !titles.has(title) && !descriptions.has(desc), file);
     titles.add(title);
     descriptions.add(desc);
-    const url = 'https://wyl-510-www.github.io/MyWeb/' + encodeURI(file);
+    const url = 'https://wyl-510-www.github.io/MyWeb/' + file.split('/').map(encodeURIComponent).join('/');
     assert.ok(html.includes('<link rel="canonical" href="' + url + '">'), file);
     assert.ok(html.includes('<meta property="og:description" content="' + desc + '">'), file);
     assert.equal(html.match(/<meta name="description"/g)?.length, 1, file);
@@ -73,7 +75,7 @@ test('重建保持公共区块、模板和现有页面一致，每页只有一�
     assert.equal(renderLayout(html, file, entry), html, file);
     if (!entry) continue;
     const template = file.startsWith('notes/') ? 'note-detail' : 'life-detail';
-    const built = renderLayout(read('scripts/templates/' + template + '.html'), file, entry);
+    const built = renderLayout(source('scripts/templates/' + template + '.html'), file, entry);
     const shell = text => text.replace(/<article\b[\s\S]*?<\/article>/, '');
     assert.equal(shell(built), shell(html), file);
   }

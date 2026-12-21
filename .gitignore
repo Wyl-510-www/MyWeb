@@ -20,3 +20,7 @@ notes/*.html
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# 本地预览、Pages 产物与浏览器失败截图
+/dist/
+/test-results/

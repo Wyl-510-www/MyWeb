@@ -1,20 +1,29 @@
 {
   "name": "MyWeb",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "1.3.0",
+  "description": "510 的个人空间",
   "scripts": {
-    "test": "node --test tests/site.test.js",
-    "build:notes": "node scripts/build-notes.js",
-    "build:life": "node scripts/build-life.js",
-    "build": "npm run build:notes && npm run build:life && npm run build:layout",
-    "build:layout": "node scripts/layout.js"
+    "build": "node scripts/build.js",
+    "build:notes": "npm run build",
+    "build:life": "npm run build",
+    "build:layout": "npm run build",
+    "test": "node --test \"tests/*.test.js\"",
+    "check:links": "node scripts/check-links.js",
+    "check:external": "node scripts/check-links.js --external",
+    "test:layout": "node tests/layout.browser.js",
+    "check": "npm run build && npm test && npm run check:links && npm run test:layout",
+    "smoke": "node scripts/smoke.js"
   },
   "private": true,
   "devDependencies": {
     "fs-extra": "^11.4.1",
-    "gray-matter": "^4.0.3",
+    "js-yaml": "3.15.2",
     "marked": "^18.0.14",
+    "playwright-core": "1.62.1",
+    "sax": "1.6.1",
     "sharp": "^0.35.5"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }

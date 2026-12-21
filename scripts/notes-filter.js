@@ -28,7 +28,7 @@ async function init() {
 
     function restoreTag() {
       const tag = new URLSearchParams(window.location.search).get('tag');
-      const selected = allTags.has(tag) ? tag : 'all';
+      const selected = allTags.has(tag) ? tag : null;
       filterByTag(selected);
       highlightActiveTag(selected);
     }
@@ -63,8 +63,8 @@ function renderTagFilter() {
   // "全部" 按钮点击事件
   const allButton = tagFilter.querySelector('[data-tag="all"]');
   allButton.onclick = () => {
-    filterByTag('all');
-    highlightActiveTag('all');
+    filterByTag(null);
+    highlightActiveTag(null);
     updateURL(null);
   };
 }
@@ -88,22 +88,23 @@ function renderNoteCards(notes) {
 function createNoteCard(note) {
   const card = document.createElement('div');
   card.className = 'note-card';
-  card.dataset.tags = note.tags.join(',');
-
-  // 格式化日期
-  const date = new Date(note.date);
-  const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  card.dataset.tags = JSON.stringify(note.tags);
 
   card.innerHTML = `
-    <h3 class="note-card-title">${note.title}</h3>
+    <h3 class="note-card-title"></h3>
     <div class="note-card-meta">
-      <span class="note-card-date">📅 ${formattedDate}</span>
-      <span class="note-card-reading-time">⏱️ ${note.readingTime}</span>
+      <span class="note-card-date"></span>
+      <span class="note-card-reading-time"></span>
     </div>
     <div class="note-card-tags"></div>
-    <p class="note-card-description">${note.description}</p>
-    <a href="notes/${note.slug}.html" class="note-card-link">阅读全文</a>
+    <p class="note-card-description"></p>
+    <a class="note-card-link">阅读全文</a>
   `;
+  card.querySelector('.note-card-title').textContent = note.title;
+  card.querySelector('.note-card-date').textContent = '📅 ' + note.date.slice(0, 10);
+  card.querySelector('.note-card-reading-time').textContent = '⏱️ ' + note.readingTime;
+  card.querySelector('.note-card-description').textContent = note.description;
+  card.querySelector('.note-card-link').href = 'notes/' + encodeURIComponent(note.slug) + '.html';
 
   const tags = card.querySelector('.note-card-tags');
   note.tags.forEach(tag => {
@@ -130,8 +131,8 @@ function filterByTag(tag) {
   const cards = document.querySelectorAll('.note-card');
 
   cards.forEach(card => {
-    const cardTags = card.dataset.tags.split(',');
-    if (tag === 'all' || cardTags.includes(tag)) {
+    const cardTags = JSON.parse(card.dataset.tags);
+    if (tag === null || cardTags.includes(tag)) {
       card.classList.remove('hidden');
     } else {
       card.classList.add('hidden');
@@ -145,7 +146,7 @@ function filterByTag(tag) {
 function highlightActiveTag(activeTag) {
   const buttons = document.querySelectorAll('.tag-btn');
   buttons.forEach(btn => {
-    const active = btn.dataset.tag === activeTag;
+    const active = activeTag === null ? btn === buttons[0] : btn !== buttons[0] && btn.dataset.tag === activeTag;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
