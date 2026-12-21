@@ -1,0 +1,100 @@
+name: MyWeb
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [Mvp]
+  workflow_dispatch:
+    inputs:
+      external_only:
+        description: 只检查外部链接，不发布
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 1 * * 1'
+
+permissions:
+  contents: read
+
+# 正式发布串行执行。分支检查只保留最新一次，外链巡检单独排队。
+concurrency:
+  group: myweb-${{ (github.event_name == 'schedule' || inputs.external_only) && 'external' || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/Mvp' }}
+
+jobs:
+  check:
+    if: github.event_name != 'schedule' && !inputs.external_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit
+      - run: npm audit --audit-level=moderate
+      - run: npx playwright-core install --with-deps --only-shell chromium
+      - name: 构建、内容校验、站内链接和浏览器回归
+        run: npm run check
+      - name: 保存布局失败截图
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: layout-failure
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: 上传通过检查的静态站点
+        if: github.ref == 'refs/heads/Mvp' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/Mvp' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: 部署已验证的同一份产物
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm run smoke
+
+  external:
+    if: github.event_name == 'schedule' || inputs.external_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:external

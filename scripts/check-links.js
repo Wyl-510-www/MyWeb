@@ -1,141 +1,128 @@
-/**
- * 链接完整性检查脚本
- * 检查所有 HTML 文件中的内部链接是否有效
- */
+// 检查实际发布目录。仅 --external 会发起网络请求。
+const fs = require('node:fs');
+const path = require('node:path');
+const sax = require('sax');
+const { setTimeout: delay } = require('node:timers/promises');
+const { site } = require('./layout');
+const base = new URL(site);
 
-const fs = require('fs');
-const path = require('path');
-
-// 收集所有 HTML 文件
-function collectHTMLFiles(dir, fileList = []) {
-  const files = fs.readdirSync(dir);
-
-  files.forEach(file => {
-    const filePath = path.join(dir, file);
-    const stat = fs.statSync(filePath);
-
-    if (stat.isDirectory()) {
-      // 排除 node_modules、设计系统目录和模板目录
-      if (file !== 'node_modules' && file !== 'esther-design-system-main' && file !== '.git' && file !== 'templates') {
-        collectHTMLFiles(filePath, fileList);
-      }
-    } else if (file.endsWith('.html')) {
-      fileList.push(filePath);
-    }
-  });
-
-  return fileList;
+function cssLinks(css) {
+  const pattern = /(?:url\(\s*|@import\s+(?=["']))(?:"([^"]*)"|'([^']*)'|([^\s)]+))/gi;
+  return Array.from(css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(pattern), m => m[1] ?? m[2] ?? m[3]);
 }
 
-/**
- * 提取 HTML 文件中的所有链接
- */
-function extractLinks(filePath) {
-  const content = fs.readFileSync(filePath, 'utf-8');
+function parsePage(html) {
   const links = [];
-
-  // 匹配 href="..." 和 src="..."
-  const hrefRegex = /href=["']([^"']+)["']/g;
-  const srcRegex = /src=["']([^"']+)["']/g;
-
-  let match;
-  while ((match = hrefRegex.exec(content)) !== null) {
-    const href = match[1];
-    // 只检查内部链接（相对路径）
-    if (!href.startsWith('http://') && !href.startsWith('https://') && !href.startsWith('mailto:') && !href.startsWith('#')) {
-      links.push({ type: 'href', url: href });
+  const ids = new Set();
+  const parser = sax.parser(false, { lowercase: true });
+  parser.onopentag = ({ name, attributes: attrs }) => {
+    if (attrs.id) ids.add(attrs.id);
+    if (name === 'a' && attrs.name) ids.add(attrs.name);
+    if (name === 'link' && ['preconnect', 'dns-prefetch'].includes(attrs.rel)) return;
+    for (const key of ['href', 'src', 'poster', 'action']) {
+      if (Object.hasOwn(attrs, key)) links.push(attrs[key]);
     }
-  }
-
-  while ((match = srcRegex.exec(content)) !== null) {
-    const src = match[1];
-    // 只检查内部资源（相对路径）
-    if (!src.startsWith('http://') && !src.startsWith('https://') && !src.startsWith('//')) {
-      links.push({ type: 'src', url: src });
-    }
-  }
-
-  return links;
-}
-
-/**
- * 检查文件是否存在
- */
-function checkLink(baseDir, htmlFilePath, link) {
-  const htmlDir = path.dirname(htmlFilePath);
-  let targetPath;
-
-  // 移除 URL 参数和锚点
-  const cleanUrl = link.url.split('?')[0].split('#')[0];
-
-  if (cleanUrl.startsWith('/')) {
-    // 绝对路径（从根目录）
-    targetPath = path.join(baseDir, cleanUrl);
-  } else {
-    // 相对路径
-    targetPath = path.join(htmlDir, cleanUrl);
-  }
-
-  return fs.existsSync(targetPath);
-}
-
-/**
- * 主函数
- */
-function main() {
-  console.log('🔍 开始检查链接完整性...\n');
-
-  const baseDir = path.join(__dirname, '..');
-  const htmlFiles = collectHTMLFiles(baseDir);
-
-  console.log(`📄 找到 ${htmlFiles.length} 个 HTML 文件\n`);
-
-  let totalLinks = 0;
-  let brokenLinks = 0;
-  const issues = [];
-
-  htmlFiles.forEach(filePath => {
-    const relativePath = path.relative(baseDir, filePath);
-    const links = extractLinks(filePath);
-
-    if (links.length === 0) {
-      return;
-    }
-
-    totalLinks += links.length;
-
-    links.forEach(link => {
-      const exists = checkLink(baseDir, filePath, link);
-
-      if (!exists) {
-        brokenLinks++;
-        issues.push({
-          file: relativePath,
-          link: link.url,
-          type: link.type
-        });
+    if (name === 'meta' && ['og:image', 'og:url'].includes(attrs.property)) links.push(attrs.content);
+    if (attrs.style) links.push(...cssLinks(attrs.style));
+    if (attrs.srcset) {
+      for (const match of attrs.srcset.matchAll(/(?:^|,\s*)([^\s,]+(?:,[^\s,]+)*)(?:\s+[^,]*)?/g)) {
+        links.push(match[1]);
       }
-    });
-  });
+    }
+  };
+  parser.ontext = text => {
+    if (parser.tag?.name === 'style') links.push(...cssLinks(text));
+  };
+  // SAX 在根标签闭合后停止处理同级标签，片段也需完整扫描。
+  parser.write('<document>').write(html).write('</document>').close();
+  return { ids, links };
+}
 
-  console.log('=' .repeat(60));
-  console.log('\n📊 检查结果:\n');
-  console.log(`✅ 检查的链接总数: ${totalLinks}`);
-  console.log(`❌ 损坏的链接数: ${brokenLinks}`);
+function checkLinks(root) {
+  // 使用目录清单比对大小写，在本机也能发现 Linux 才会暴露的路径错误。
+  const files = new Set(fs.readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/')));
+  const pages = new Map();
+  const external = new Map();
+  const errors = [];
+  let count = 0;
+  for (const file of files) {
+    if (!/\.(html|css)$/.test(file)) continue;
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    pages.set(file, file.endsWith('.html') ? parsePage(text) : { links: cssLinks(text) });
+  }
+  if (!files.has('index.html')) errors.push('发布目录缺少 index.html');
+  for (const [file, page] of pages) {
+    const source = new URL(file.split('/').map(encodeURIComponent).join('/'), base);
+    for (const link of page.links) {
+      const fail = reason => errors.push(file + ' → ' + link + ' · ' + reason);
+      try {
+        if (!link?.trim()) { fail('空地址'); continue; }
+        const url = new URL(link, source);
+        if (['mailto:', 'tel:', 'data:'].includes(url.protocol)) continue;
+        if (!['https:', 'http:'].includes(url.protocol)) { fail('无效协议'); continue; }
+        const absolute = /^(?:https?:)?\/\//i.test(link.trim());
+        if (url.host !== base.host || (absolute && !url.pathname.startsWith(base.pathname))) {
+          url.hash = '';
+          if (!external.has(url.href)) external.set(url.href, new Set());
+          external.get(url.href).add(file);
+          continue;
+        }
+        count++;
+        // 404 内容可能出现在任意深度，只有页内锚点可相对当前文档。
+        if (file === '404.html' && !absolute && !/^[#/]/.test(link.trim())) {
+          fail('多级 404 页需要 /MyWeb/ 绝对路径');
+          continue;
+        }
+        if (!url.pathname.startsWith(base.pathname)) { fail('超出 ' + base.pathname); continue; }
+        let target = decodeURIComponent(url.pathname.slice(base.pathname.length));
+        if (!target || target.endsWith('/')) target += 'index.html';
+        if (!files.has(target)) { fail('文件不存在或大小写不符'); continue; }
+        if (url.hash && target.endsWith('.html')) {
+          const id = decodeURIComponent(url.hash.slice(1));
+          if (!pages.get(target).ids.has(id)) fail('找不到锚点');
+        }
+      } catch (error) {
+        fail('无效地址 ' + error.message);
+      }
+    }
+  }
+  return { count, external, errors };
+}
 
-  if (brokenLinks > 0) {
-    console.log('\n🔴 发现以下损坏的链接:\n');
-    issues.forEach(issue => {
-      console.log(`  文件: ${issue.file}`);
-      console.log(`  链接: ${issue.link} (${issue.type})`);
-      console.log('');
-    });
-    return 1;
-  } else {
-    console.log('\n🎉 所有链接都有效！');
-    return 0;
+async function probe(url, request = fetch) {
+  // 直接 GET 并丢弃正文，避免部分网站拒绝 HEAD 而误报。
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await request(url, {
+        signal: AbortSignal.timeout(10000),
+        headers: { 'user-agent': 'MyWeb-LinkCheck/1.3 (+https://github.com/Wyl-510-www/MyWeb)' }
+      });
+      await response.body?.cancel();
+      if (response.ok) return;
+      if (response.status < 500 && response.status !== 429) return 'HTTP ' + response.status;
+      if (attempt === 2) return 'HTTP ' + response.status;
+    } catch (error) {
+      if (attempt === 2) return error.cause?.message || error.message;
+    }
+    await delay(1000 * (attempt + 1));
   }
 }
 
-const exitCode = main();
-process.exit(exitCode);
+async function main() {
+  const { count, external, errors } = checkLinks(path.resolve(__dirname, '../dist'));
+  console.log('站内引用 ' + count + ' 处，外部地址 ' + external.size + ' 个（已去重）');
+  if (process.argv.includes('--external')) {
+    for (const [url, files] of external) {
+      const message = await probe(url);
+      if (message) errors.push([...files].join(', ') + ' → ' + url + ' · ' + message);
+      else console.log('✓ ' + url);
+    }
+  }
+  for (const error of errors) console.error('✗ ' + error);
+  if (errors.length) process.exitCode = 1;
+}
+
+if (require.main === module) main();
+module.exports = { checkLinks, probe };

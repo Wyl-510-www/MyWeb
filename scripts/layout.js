@@ -84,22 +84,4 @@ function renderLayout(html, file, entry) {
   return html;
 }
 
-module.exports = { renderLayout, escapeHTML };
-
-if (require.main === module) {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const root = path.join(__dirname, '..');
-  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-  function sync(file, entry) {
-    const original = read(file);
-    const updated = renderLayout(original, file, entry);
-    if (updated !== original) fs.writeFileSync(path.join(root, file), updated);
-  }
-  for (const key of [...Object.keys(sections), '404']) sync(key + '.html');
-  for (const section of ['notes', 'life']) {
-    for (const entry of JSON.parse(read(section + '-data.json'))) {
-      sync(`${section}/${entry.slug}.html`, entry);
-    }
-  }
-}
+module.exports = { site, sections, renderLayout, escapeHTML };

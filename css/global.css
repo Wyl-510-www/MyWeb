@@ -79,7 +79,7 @@
 }
 
 .skip-link:focus { transform: none; }
-:where(a, button, [tabindex]) { scroll-margin-top: 5rem; }
+:where(a, button, [tabindex], article [id]) { scroll-margin-top: 5rem; }
 :where(a, button):focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
