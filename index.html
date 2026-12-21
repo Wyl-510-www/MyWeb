@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>510 - 个人空间</title>
+  <!-- site:head -->
+  <title>武依琳 · 510 的个人空间</title>
+  <meta name="description" content="武依琳的个人空间。浏览 AI Agent 和应用开发作品，阅读技术笔记，也看看我用照片和文字记录的日常。">
+  <link rel="canonical" href="https://wyl-510-www.github.io/MyWeb/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="武依琳 · 510 的个人空间">
+  <meta property="og:description" content="武依琳的个人空间。浏览 AI Agent 和应用开发作品，阅读技术笔记，也看看我用照片和文字记录的日常。">
+  <meta property="og:url" content="https://wyl-510-www.github.io/MyWeb/index.html">
+  <meta property="og:image" content="https://wyl-510-www.github.io/MyWeb/assets/avatar.webp">
+  <!-- /site:head -->
 
   <!-- Google Fonts 预连接优化 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,18 +25,20 @@
   <!-- 样式表 -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/global.css?v=1.2">
   <link rel="stylesheet" href="components/nav/nav.css?v=1.1">
   <link rel="stylesheet" href="components/hero/hero.css">
-  <link rel="stylesheet" href="components/cards/cards.css">
-  <link rel="stylesheet" href="components/footer/footer.css">
+  <link rel="stylesheet" href="components/cards/cards.css?v=1.2">
+  <link rel="stylesheet" href="components/footer/footer.css?v=1.2">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head>
 <body>
 
   <!-- 导航栏 -->
-  <nav>
-    <a href="index.html" class="nav-logo" aria-label="MyWeb 首页">MyWeb</a>
+  <!-- site:nav -->
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <nav aria-label="主导航">
+    <a href="index.html" class="nav-logo" aria-label="MyWeb 首页" aria-current="page">MyWeb</a>
     <div class="nav-links">
       <a href="portfolio.html">作品集</a>
       <a href="notes.html">学习笔记</a>
@@ -35,8 +46,9 @@
       <a href="about.html">关于我</a>
     </div>
   </nav>
+  <!-- /site:nav -->
 
-  <main>
+  <main id="main-content" tabindex="-1">
 
   <!-- Hero 区域 -->
   <section class="hero">
@@ -53,15 +65,16 @@
         <div class="nav-card-wrapper reveal reveal-d1">
           <div class="nav-card">
             <div class="nav-card-front">
-              <div class="nav-card-icon">💼</div>
-              <h3 class="nav-card-title">作品集</h3>
+              <div class="nav-card-icon" aria-hidden="true">💼</div>
+              <h2 class="nav-card-title"><a class="nav-card-front-link" href="portfolio.html">作品集</a></h2>
               <p class="nav-card-desc">技术项目展示，包含技术栈、项目描述和成果链接</p>
-              <p class="nav-card-flip-hint">↺ 点击翻转</p>
+              <button type="button" class="nav-card-flip-hint" aria-label="翻转作品集卡片" hidden>↺ 点击翻转</button>
             </div>
-            <div class="nav-card-back">
-              <h3 class="nav-card-title">作品集</h3>
+            <div class="nav-card-back" inert>
+              <h2 class="nav-card-title">作品集</h2>
               <p class="nav-card-desc">探索我完成的项目，了解设计思路、技术选型和实现细节</p>
-              <a href="portfolio.html" class="nav-card-back-link">查看详情 →</a>
+              <a href="portfolio.html" class="nav-card-back-link" aria-label="进入作品集">查看详情 →</a>
+              <button type="button" class="nav-card-return" aria-label="翻回作品集正面">↺ 翻回正面</button>
             </div>
           </div>
         </div>
@@ -70,15 +83,16 @@
         <div class="nav-card-wrapper reveal reveal-d2">
           <div class="nav-card">
             <div class="nav-card-front">
-              <div class="nav-card-icon">📚</div>
-              <h3 class="nav-card-title">学习笔记</h3>
+              <div class="nav-card-icon" aria-hidden="true">📚</div>
+              <h2 class="nav-card-title"><a class="nav-card-front-link" href="notes.html">学习笔记</a></h2>
               <p class="nav-card-desc">技术学习历程、踩坑经验和知识总结</p>
-              <p class="nav-card-flip-hint">↺ 点击翻转</p>
+              <button type="button" class="nav-card-flip-hint" aria-label="翻转学习笔记卡片" hidden>↺ 点击翻转</button>
             </div>
-            <div class="nav-card-back">
-              <h3 class="nav-card-title">学习笔记</h3>
+            <div class="nav-card-back" inert>
+              <h2 class="nav-card-title">学习笔记</h2>
               <p class="nav-card-desc">记录学习过程中的思考、实践和总结，持续精进技术能力</p>
-              <a href="notes.html" class="nav-card-back-link">开始阅读 →</a>
+              <a href="notes.html" class="nav-card-back-link" aria-label="进入学习笔记">开始阅读 →</a>
+              <button type="button" class="nav-card-return" aria-label="翻回学习笔记正面">↺ 翻回正面</button>
             </div>
           </div>
         </div>
@@ -87,15 +101,16 @@
         <div class="nav-card-wrapper reveal reveal-d3">
           <div class="nav-card">
             <div class="nav-card-front">
-              <div class="nav-card-icon">✨</div>
-              <h3 class="nav-card-title">生活记录</h3>
+              <div class="nav-card-icon" aria-hidden="true">✨</div>
+              <h2 class="nav-card-title"><a class="nav-card-front-link" href="life.html">生活记录</a></h2>
               <p class="nav-card-desc">记录生活瞬间、思考感悟和日常随笔</p>
-              <p class="nav-card-flip-hint">↺ 点击翻转</p>
+              <button type="button" class="nav-card-flip-hint" aria-label="翻转生活记录卡片" hidden>↺ 点击翻转</button>
             </div>
-            <div class="nav-card-back">
-              <h3 class="nav-card-title">生活记录</h3>
+            <div class="nav-card-back" inert>
+              <h2 class="nav-card-title">生活记录</h2>
               <p class="nav-card-desc">分享生活中的点滴感悟，记录值得珍藏的美好时刻</p>
-              <a href="life.html" class="nav-card-back-link">探索更多 →</a>
+              <a href="life.html" class="nav-card-back-link" aria-label="进入生活记录">探索更多 →</a>
+              <button type="button" class="nav-card-return" aria-label="翻回生活记录正面">↺ 翻回正面</button>
             </div>
           </div>
         </div>
@@ -104,15 +119,16 @@
         <div class="nav-card-wrapper reveal reveal-d4">
           <div class="nav-card">
             <div class="nav-card-front">
-              <div class="nav-card-icon">👋</div>
-              <h3 class="nav-card-title">关于我</h3>
+              <div class="nav-card-icon" aria-hidden="true">👋</div>
+              <h2 class="nav-card-title"><a class="nav-card-front-link" href="about.html">关于我</a></h2>
               <p class="nav-card-desc">个人简介、技能展示和联系方式</p>
-              <p class="nav-card-flip-hint">↺ 点击翻转</p>
+              <button type="button" class="nav-card-flip-hint" aria-label="翻转关于我卡片" hidden>↺ 点击翻转</button>
             </div>
-            <div class="nav-card-back">
-              <h3 class="nav-card-title">关于我</h3>
+            <div class="nav-card-back" inert>
+              <h2 class="nav-card-title">关于我</h2>
               <p class="nav-card-desc">了解我的背景、专业技能和联系方式，期待与你交流</p>
-              <a href="about.html" class="nav-card-back-link">了解更多 →</a>
+              <a href="about.html" class="nav-card-back-link" aria-label="进入关于我">了解更多 →</a>
+              <button type="button" class="nav-card-return" aria-label="翻回关于我正面">↺ 翻回正面</button>
             </div>
           </div>
         </div>
@@ -123,30 +139,30 @@
   </main>
 
   <!-- Footer -->
+  <!-- site:footer -->
   <footer class="footer">
     <div class="container">
       <h2 class="footer-title reveal">联系我</h2>
       <p class="footer-subtitle reveal">欢迎交流讨论，期待与你连接</p>
-
       <div class="numgrid reveal reveal-d1">
         <div class="numgrid-card" data-num="01">
-          <div class="numgrid-icon">📧</div>
-          <h4>邮箱</h4>
-          <p>wyl510www@gmail.com</p>
+          <div class="numgrid-icon" aria-hidden="true">📧</div>
+          <h3>邮箱</h3>
+          <a class="numgrid-link" href="mailto:wyl510www@gmail.com">wyl510www@gmail.com</a>
         </div>
         <div class="numgrid-card" data-num="02">
-          <div class="numgrid-icon">🔗</div>
-          <h4>GitHub</h4>
-          <a href="https://github.com/Wyl-510-www" target="_blank" class="numgrid-link">@Wyl-510-www</a>
+          <div class="numgrid-icon" aria-hidden="true">🔗</div>
+          <h3>GitHub</h3>
+          <a href="https://github.com/Wyl-510-www" target="_blank" rel="noopener" class="numgrid-link">@Wyl-510-www</a>
         </div>
       </div>
-
       <p class="footer-credits">MyWeb © 2026 · Powered by Esther Design System</p>
     </div>
   </footer>
+  <!-- /site:footer -->
 
   <!-- 脚本 - 使用 ES6 模块 -->
-  <script type="module" src="scripts/main.js"></script>
+  <script type="module" src="scripts/main.js?v=1.2"></script>
 
   <!-- © ESTHER不二 esthersjw/esther-design-system CC BY-NC 4.0 -->
 </body>

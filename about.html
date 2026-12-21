@@ -3,8 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>关于我 - 510的个人空间</title>
-  <meta name="description" content="了解510的背景、技能和联系方式">
+  <!-- site:head -->
+  <title>关于我 · 510 的个人空间</title>
+  <meta name="description" content="认识武依琳，了解我的研究生学习经历、AI 评测与应用开发技能、兴趣和联系方式。">
+  <link rel="canonical" href="https://wyl-510-www.github.io/MyWeb/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="关于我 · 510 的个人空间">
+  <meta property="og:description" content="认识武依琳，了解我的研究生学习经历、AI 评测与应用开发技能、兴趣和联系方式。">
+  <meta property="og:url" content="https://wyl-510-www.github.io/MyWeb/about.html">
+  <meta property="og:image" content="https://wyl-510-www.github.io/MyWeb/assets/avatar.webp">
+  <!-- /site:head -->
 
   <!-- Google Fonts 预连接优化 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,26 +25,29 @@
   <!-- 样式表 -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/global.css?v=1.2">
   <link rel="stylesheet" href="components/nav/nav.css?v=1.1">
-  <link rel="stylesheet" href="components/footer/footer.css">
+  <link rel="stylesheet" href="components/footer/footer.css?v=1.2">
   <link rel="stylesheet" href="css/about.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head>
 <body>
 
   <!-- 导航栏 -->
-  <nav>
-    <a href="index.html" class="nav-logo">MyWeb</a>
+  <!-- site:nav -->
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <nav aria-label="主导航">
+    <a href="index.html" class="nav-logo" aria-label="MyWeb 首页">MyWeb</a>
     <div class="nav-links">
       <a href="portfolio.html">作品集</a>
       <a href="notes.html">学习笔记</a>
       <a href="life.html">生活记录</a>
-      <a href="about.html" class="active">关于我</a>
+      <a href="about.html" class="active" aria-current="page">关于我</a>
     </div>
   </nav>
+  <!-- /site:nav -->
 
-  <main>
+  <main id="main-content" tabindex="-1">
 
   <!-- 头部区域 -->
   <section class="about-hero">
@@ -172,11 +183,13 @@
   </main>
 
   <!-- Footer -->
+  <!-- site:footer -->
   <footer class="footer">
     <div class="container">
       <p class="footer-credits">MyWeb © 2026 · Powered by Esther Design System</p>
     </div>
   </footer>
+  <!-- /site:footer -->
 
   <!-- JavaScript -->
   <script src="scripts/copy-email.js"></script>

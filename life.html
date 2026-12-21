@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>生活记录 - 510 的个人网站</title>
+  <!-- site:head -->
+  <title>生活记录 · 510 的个人空间</title>
+  <meta name="description" content="沿时间线翻看我的生活照片与随笔，记录读书感悟、现场看球、生日和天津美食。">
+  <link rel="canonical" href="https://wyl-510-www.github.io/MyWeb/life.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="生活记录 · 510 的个人空间">
+  <meta property="og:description" content="沿时间线翻看我的生活照片与随笔，记录读书感悟、现场看球、生日和天津美食。">
+  <meta property="og:url" content="https://wyl-510-www.github.io/MyWeb/life.html">
+  <meta property="og:image" content="https://wyl-510-www.github.io/MyWeb/assets/avatar.webp">
+  <!-- /site:head -->
 
   <!-- Google Fonts 预连接优化 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,27 +25,30 @@
   <!-- 样式表 -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/global.css?v=1.2">
   <link rel="stylesheet" href="components/nav/nav.css?v=1.1">
-  <link rel="stylesheet" href="components/footer/footer.css">
-  <link rel="stylesheet" href="css/life.css?v=1.1">
+  <link rel="stylesheet" href="components/footer/footer.css?v=1.2">
+  <link rel="stylesheet" href="css/life.css?v=1.2">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head>
 <body>
 
   <!-- 导航栏 -->
-  <nav>
+  <!-- site:nav -->
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <nav aria-label="主导航">
     <a href="index.html" class="nav-logo" aria-label="MyWeb 首页">MyWeb</a>
     <div class="nav-links">
       <a href="portfolio.html">作品集</a>
       <a href="notes.html">学习笔记</a>
-      <a href="life.html" class="active">生活记录</a>
+      <a href="life.html" class="active" aria-current="page">生活记录</a>
       <a href="about.html">关于我</a>
     </div>
   </nav>
+  <!-- /site:nav -->
 
   <!-- 生活记录页面 -->
-  <main class="life-page">
+  <main id="main-content" tabindex="-1" class="life-page">
     <!-- 页面标题 -->
     <header class="life-header">
       <h1>生活记录</h1>
@@ -55,30 +67,30 @@
   </main>
 
   <!-- Footer -->
+  <!-- site:footer -->
   <footer class="footer">
     <div class="container">
       <h2 class="footer-title">联系我</h2>
       <p class="footer-subtitle">欢迎交流讨论，期待与你连接</p>
-
       <div class="numgrid">
         <div class="numgrid-card" data-num="01">
-          <div class="numgrid-icon">📧</div>
-          <h4>邮箱</h4>
-          <p>wyl510www@gmail.com</p>
+          <div class="numgrid-icon" aria-hidden="true">📧</div>
+          <h3>邮箱</h3>
+          <a class="numgrid-link" href="mailto:wyl510www@gmail.com">wyl510www@gmail.com</a>
         </div>
         <div class="numgrid-card" data-num="02">
-          <div class="numgrid-icon">🔗</div>
-          <h4>GitHub</h4>
-          <a href="https://github.com/Wyl-510-www" target="_blank" class="numgrid-link">@Wyl-510-www</a>
+          <div class="numgrid-icon" aria-hidden="true">🔗</div>
+          <h3>GitHub</h3>
+          <a href="https://github.com/Wyl-510-www" target="_blank" rel="noopener" class="numgrid-link">@Wyl-510-www</a>
         </div>
       </div>
-
       <p class="footer-credits">MyWeb © 2026 · Powered by Esther Design System</p>
     </div>
   </footer>
+  <!-- /site:footer -->
 
   <!-- 标签筛选脚本 -->
-  <script src="scripts/life-filter.js?v=1.1"></script>
+  <script src="scripts/life-filter.js?v=1.2"></script>
 
   <!-- © ESTHER不二 esthersjw/esther-design-system CC BY-NC 4.0 -->
 </body>

@@ -34,14 +34,14 @@
 
 .numgrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   max-width: 600px;
   margin: 0 auto 2rem;
 }
 
 .numgrid-card {
-  background: var(--white);
+  background: var(--color-white);
   border-radius: 14px;
   padding: 28px 24px;
   position: relative;
@@ -61,7 +61,7 @@
   right: 12px;
   font-family: 'Caveat', cursive;
   font-size: 3rem;
-  color: var(--accent-light);
+  color: var(--blue);
   opacity: 0.2;
 }
 
@@ -70,11 +70,11 @@
   margin-bottom: 0.75rem;
 }
 
-.numgrid-card h4 {
+.numgrid-card h3 {
   font-size: 0.95rem;
   font-weight: 700;
   margin-bottom: 8px;
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .numgrid-card p {
@@ -85,6 +85,7 @@
 }
 
 .numgrid-link {
+  overflow-wrap: anywhere;
   display: inline-block;
   font-size: 0.85rem;
   color: var(--blue);
@@ -99,7 +100,7 @@
 
 .footer-credits {
   font-size: 0.75rem;
-  color: var(--ink-faint);
+  color: var(--ink-light);
   margin-top: 2rem;
   padding-top: 2rem;
   border-top: 1px solid rgba(0, 0, 0, 0.04);
@@ -133,7 +134,7 @@
     font-size: 1.8rem;
   }
 
-  .numgrid-card h4 {
+  .numgrid-card h3 {
     font-size: 0.9rem;
   }
 
@@ -173,7 +174,7 @@
     margin-bottom: 0.5rem;
   }
 
-  .numgrid-card h4 {
+  .numgrid-card h3 {
     font-size: 0.85rem;
     margin-bottom: 6px;
   }

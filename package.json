@@ -4,10 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests/site.test.js",
     "build:notes": "node scripts/build-notes.js",
     "build:life": "node scripts/build-life.js",
-    "build": "npm run build:notes && npm run build:life"
+    "build": "npm run build:notes && npm run build:life && npm run build:layout",
+    "build:layout": "node scripts/layout.js"
   },
   "private": true,
   "devDependencies": {

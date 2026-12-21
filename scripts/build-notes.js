@@ -7,6 +7,7 @@ const fs = require('fs-extra');
 const path = require('path');
 const { marked } = require('marked');
 const matter = require('gray-matter');
+const { renderLayout, escapeHTML } = require('./layout');
 
 // 配置路径
 const CONTENT_DIR = path.join(__dirname, '../content/notes');
@@ -38,11 +39,15 @@ async function readMarkdownFiles() {
     const { data, content: markdown } = matter(content);
 
     const slug = path.basename(file, '.md');
-    const html = marked(markdown);
+    // 模板已显示文章标题，仅去掉开头与元数据相同的一级标题。
+    const title = data.title || '无标题';
+    const heading = '<h1>' + escapeHTML(title) + '</h1>';
+    const rendered = marked(markdown);
+    const html = rendered.startsWith(heading) ? rendered.slice(heading.length).trimStart() : rendered;
 
     notes.push({
       slug,
-      title: data.title || '无标题',
+      title,
       date: data.date || new Date().toISOString().split('T')[0],
       tags: data.tags || [],
       description: data.description || '',
@@ -70,8 +75,8 @@ async function generateNotePages(notes) {
     const date = new Date(note.date);
     const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-    const html = template
-      .replace(/\{\{title\}\}/g, note.title)
+    const html = renderLayout(template, `notes/${note.slug}.html`, note)
+      .replace(/\{\{title\}\}/g, () => escapeHTML(note.title))
       .replace(/\{\{date\}\}/g, formattedDate)
       .replace(/\{\{readingTime\}\}/g, note.readingTime)
       .replace(/\{\{tags\}\}/g, note.tags.map(tag =>

@@ -24,17 +24,15 @@
       // 渲染标签筛选按钮
       renderTagFilters(Array.from(allTags));
 
-      // 读取 URL 参数
-      const urlParams = new URLSearchParams(window.location.search);
-      const tagParam = urlParams.get('tag');
-
-      if (allTags.has(tagParam)) {
-        currentTag = tagParam;
+      function restoreTag() {
+        const tag = new URLSearchParams(window.location.search).get('tag');
+        currentTag = allTags.has(tag) ? tag : null;
         updateActiveTag(currentTag);
-        filterRecords(tagParam);
-      } else {
-        renderRecords(allRecords);
+        if (currentTag) filterRecords(currentTag);
+        else renderRecords(allRecords);
       }
+      restoreTag();
+      window.addEventListener('popstate', restoreTag);
 
     } catch (error) {
       console.error('加载生活记录数据失败:', error);
@@ -144,11 +142,10 @@
     item.appendChild(dateLabel);
 
     // 卡片容器
-    const card = document.createElement('div');
+    const card = document.createElement('a');
     card.className = 'life-card';
-    card.addEventListener('click', () => {
-      window.location.href = `life/${record.slug}.html`;
-    });
+    card.href = `life/${encodeURIComponent(record.slug)}.html`;
+    card.setAttribute('aria-label', record.title);
 
     // 封面图片
     if (record.images && record.images.length > 0) {

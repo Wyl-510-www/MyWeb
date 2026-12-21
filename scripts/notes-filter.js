@@ -26,13 +26,14 @@ async function init() {
     // 渲染笔记卡片
     renderNoteCards(allNotes);
 
-    // 检查 URL 参数
-    const urlParams = new URLSearchParams(window.location.search);
-    const tagParam = urlParams.get('tag');
-    if (tagParam && allTags.has(tagParam)) {
-      filterByTag(tagParam);
-      highlightActiveTag(tagParam);
+    function restoreTag() {
+      const tag = new URLSearchParams(window.location.search).get('tag');
+      const selected = allTags.has(tag) ? tag : 'all';
+      filterByTag(selected);
+      highlightActiveTag(selected);
     }
+    restoreTag();
+    window.addEventListener('popstate', restoreTag);
   } catch (error) {
     console.error('加载笔记数据失败:', error);
     document.getElementById('notes-grid').innerHTML = '<p style="text-align:center;color:var(--ink-light);">加载失败，请刷新页面重试</p>';
@@ -62,7 +63,7 @@ function renderTagFilter() {
   // "全部" 按钮点击事件
   const allButton = tagFilter.querySelector('[data-tag="all"]');
   allButton.onclick = () => {
-    renderNoteCards(allNotes);
+    filterByTag('all');
     highlightActiveTag('all');
     updateURL(null);
   };
@@ -99,13 +100,26 @@ function createNoteCard(note) {
       <span class="note-card-date">📅 ${formattedDate}</span>
       <span class="note-card-reading-time">⏱️ ${note.readingTime}</span>
     </div>
-    <div class="note-card-tags">
-      ${note.tags.map(tag => `<span class="note-card-tag" onclick="filterByTag('${tag}'); highlightActiveTag('${tag}'); updateURL('${tag}');">${tag}</span>`).join('')}
-    </div>
+    <div class="note-card-tags"></div>
     <p class="note-card-description">${note.description}</p>
     <a href="notes/${note.slug}.html" class="note-card-link">阅读全文</a>
   `;
 
+  const tags = card.querySelector('.note-card-tags');
+  note.tags.forEach(tag => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'note-card-tag';
+    button.textContent = tag;
+    button.setAttribute('aria-label', '筛选标签：' + tag);
+    button.addEventListener('click', () => {
+      filterByTag(tag);
+      highlightActiveTag(tag);
+      updateURL(tag);
+    });
+    tags.appendChild(button);
+  });
+  card.querySelector('.note-card-link').setAttribute('aria-label', '阅读全文：' + note.title);
   return card;
 }
 
@@ -117,7 +131,7 @@ function filterByTag(tag) {
 
   cards.forEach(card => {
     const cardTags = card.dataset.tags.split(',');
-    if (cardTags.includes(tag)) {
+    if (tag === 'all' || cardTags.includes(tag)) {
       card.classList.remove('hidden');
     } else {
       card.classList.add('hidden');
@@ -131,11 +145,9 @@ function filterByTag(tag) {
 function highlightActiveTag(activeTag) {
   const buttons = document.querySelectorAll('.tag-btn');
   buttons.forEach(btn => {
-    if (btn.dataset.tag === activeTag) {
-      btn.classList.add('active');
-    } else {
-      btn.classList.remove('active');
-    }
+    const active = btn.dataset.tag === activeTag;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
   });
 }
 

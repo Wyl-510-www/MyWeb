@@ -1,9 +1,10 @@
 import { initNav } from '../components/nav/nav.js';
-import { initCards } from '../components/cards/cards.js';
-import { initFooter } from '../components/footer/footer.js';
+import { initCards } from '../components/cards/cards.js?v=1.2';
 
 // 初始化滚动显示动画
 function initScrollReveal() {
+  if (!('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('has-reveal');
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -20,6 +21,5 @@ function initScrollReveal() {
 document.addEventListener('DOMContentLoaded', () => {
   initNav();
   initCards();
-  initFooter();
   initScrollReveal();
 });

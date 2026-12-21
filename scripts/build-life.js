@@ -7,6 +7,7 @@ const fs = require('fs-extra');
 const path = require('path');
 const { marked } = require('marked');
 const matter = require('gray-matter');
+const { renderLayout, escapeHTML } = require('./layout');
 
 // 配置路径
 const CONTENT_DIR = path.join(__dirname, '../content/life');
@@ -77,12 +78,12 @@ async function generateLifePages(records) {
     let imagesHtml = '';
     if (record.images.length > 0) {
       imagesHtml = '<div class="image-gallery">' +
-        record.images.map(img => `<img src="${img}" alt="${record.title}" loading="lazy" class="gallery-image">`).join('') +
+        record.images.map(img => `<img src="${img}" alt="${escapeHTML(record.title)}" loading="lazy" class="gallery-image">`).join('') +
         '</div>';
     }
 
-    const html = template
-      .replace(/\{\{title\}\}/g, record.title)
+    const html = renderLayout(template, `life/${record.slug}.html`, record)
+      .replace(/\{\{title\}\}/g, () => escapeHTML(record.title))
       .replace(/\{\{date\}\}/g, formattedDate)
       .replace(/\{\{readingTime\}\}/g, record.readingTime)
       .replace(/\{\{tags\}\}/g, record.tags.map(tag =>

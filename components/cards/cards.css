@@ -12,7 +12,8 @@
 
 .nav-card-wrapper {
   perspective: 1000px;
-  height: 280px;
+  min-height: 280px;
+  height: 19rem;
 }
 
 .nav-card {
@@ -33,7 +34,7 @@
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  background: var(--white);
+  background: var(--color-white);
   border-radius: 20px;
   padding: clamp(28px, 3vw, 40px);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
@@ -74,12 +75,12 @@
 
 .nav-card-wrapper:nth-child(1) .nav-card-back {
   background: var(--red);
-  color: var(--white);
+  color: var(--color-white);
 }
 
 .nav-card-wrapper:nth-child(2) .nav-card-back {
   background: var(--blue);
-  color: var(--white);
+  color: var(--color-white);
 }
 
 .nav-card-wrapper:nth-child(3) .nav-card-back {
@@ -89,7 +90,7 @@
 
 .nav-card-wrapper:nth-child(4) .nav-card-back {
   background: var(--ink-light);
-  color: var(--white);
+  color: var(--color-white);
 }
 
 .nav-card-icon {
@@ -139,7 +140,7 @@
 
 .nav-card-flip-hint {
   font-size: 0.75rem;
-  opacity: 0.6;
+  color: var(--ink-light);
   margin-top: auto;
   text-align: center;
 }
@@ -176,7 +177,8 @@
   }
 
   .nav-card-wrapper {
-    height: 240px;
+    min-height: 0;
+    height: 17rem;
   }
 
   .nav-card-icon {
@@ -265,4 +267,32 @@
   .nav-card-flip-hint {
     display: none;
   }
+}
+
+.nav-card-front-link:hover, .nav-card-return:hover, .nav-card-flip-hint:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nav-card-return {
+  color: inherit;
+  align-self: center;
+  margin-top: .6rem;
+  font-size: .8rem;
+}
+
+.nav-card-back :focus-visible {
+  outline-color: currentColor;
+}
+
+/* 正面链接覆盖整张单面卡片，不依赖翻转脚本。 */
+@media (max-width: 600px), (hover: none) {
+  .nav-card-wrapper { min-height: 0; }
+  .nav-card-front { position: relative; }
+  .nav-card-front-link::after { content: ""; position: absolute; inset: 0; }
+  .nav-card-front:focus-within { outline: 3px solid var(--blue); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-card { transition: none; }
 }

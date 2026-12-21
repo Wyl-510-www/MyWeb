@@ -65,6 +65,14 @@ npm run build
 
 刷新本地列表页，点击新标签，确认能打开文章并看到正文和配图。上面的示例会生成 `notes/first-note.html`。提交时一并检查源文件、图片、详情页和 JSON 的变更，避免下次构建覆盖手工修改的内容。
 
+### 维护全站导航、页脚和页面描述
+
+[公共布局脚本](scripts/layout.js) 生成导航、页脚、标题、摘要和分享信息。只改公共布局时运行 `npm run build:layout`，再运行 `npm test` 检查页面。两条命令也可直接用 `node scripts/layout.js` 和 `node --test tests/site.test.js` 执行，无需安装依赖。
+
+编辑 HTML 时保留 `site:head`、`site:nav` 和 `site:footer` 注释标记。下次构建会覆盖标记内的内容。文章描述取自 Markdown 的 `description`。修改 Markdown 后运行 `npm run build`，一并提交生成的页面与索引。
+
+[404 页面](404.html) 的链接基于 GitHub Pages 的 `/MyWeb/` 路径。发布后可用不存在的多级路径检查返回首页功能。
+
 ## 实现与许可
 
 网站使用 HTML、CSS 和原生 JavaScript。[笔记构建脚本](scripts/build-notes.js)和[生活记录构建脚本](scripts/build-life.js)用 gray-matter 读取文章元数据，用 marked 将 Markdown 转成 HTML。[笔记列表](scripts/notes-filter.js)和[生活记录列表](scripts/life-filter.js)在浏览器中完成标签筛选。

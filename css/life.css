@@ -135,6 +135,8 @@ nav {
 
 /* 生活记录卡片 */
 .life-card {
+  display: block;
+  scroll-margin-top: 5rem;
   background: white;
   border: 2px dashed #dedbd2;
   border-radius: 12px;
